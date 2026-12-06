@@ -15,7 +15,7 @@ export class Hud {
   setLoading(done: number, total: number): void {
     const loading = done < total;
     this.startBtn.disabled = loading;
-    this.startBtn.textContent = loading ? `Đang tải ảnh… ${done}/${total}` : 'Bắt đầu';
+    this.startBtn.textContent = loading ? 'Đang tải…' : 'Bắt đầu';
   }
 
   setScore(v: number): void { this.score.textContent = String(v); }

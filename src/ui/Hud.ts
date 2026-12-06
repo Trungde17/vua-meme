@@ -11,6 +11,13 @@ export class Hud {
     this.startBtn.addEventListener('click', cb);
   }
 
+  /** Khóa nút bắt đầu và hiện tiến độ tải; khi xong thì mở lại */
+  setLoading(done: number, total: number): void {
+    const loading = done < total;
+    this.startBtn.disabled = loading;
+    this.startBtn.textContent = loading ? `Đang tải ảnh… ${done}/${total}` : 'Bắt đầu';
+  }
+
   setScore(v: number): void { this.score.textContent = String(v); }
   setTimer(seconds: number): void { this.timer.textContent = Math.max(0, Math.ceil(seconds)).toString(); }
 

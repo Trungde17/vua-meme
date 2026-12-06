@@ -71,6 +71,8 @@ export class Game {
     this.hud.setTimer(CONFIG.roundTime);
     this.hud.onStart(() => this.startGame());
     this.arena.setMemes(memes.slice(0, CONFIG.choicesPerRound));
+    // Tải trước toàn bộ ảnh để mỗi câu hiện ảnh ngay, không phải chờ mạng
+    this.arena.preload(memes, (done, total) => this.hud.setLoading(done, total));
 
     this.renderer.setAnimationLoop(() => this.tick());
   }

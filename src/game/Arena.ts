@@ -20,6 +20,12 @@ export class Arena {
   readonly object = new THREE.Group();
   private slots: Slot[] = [];
   private loader = new THREE.TextureLoader();
+  /** Ảnh đã tải (hoặc đang tải), giữ lại để dùng lại giữa các câu */
+  private textures = new Map<string, Promise<THREE.Texture | null>>();
+  /** Ảnh đã tải xong, dùng ngay không cần chờ */
+  private ready = new Map<string, THREE.Texture>();
+  /** Meme đang hiển thị ở từng khung, để bỏ qua ảnh tải xong muộn của câu cũ */
+  private slotImages: string[] = [];
   /** Các khung đang chớp: chỉ số khung -> màu */
   private blinking = new Map<number, number>();
   private blinkTime = 0;
@@ -43,26 +49,62 @@ export class Arena {
 
   get slotCount(): number { return this.slots.length; }
 
+  /** Tải trước ảnh của tất cả meme; onProgress(đã xong, tổng) được gọi sau mỗi ảnh */
+  async preload(memes: Meme[], onProgress?: (done: number, total: number) => void): Promise<void> {
+    let done = 0;
+    onProgress?.(0, memes.length);
+    await Promise.all(
+      memes.map((m) =>
+        this.texture(m.image).then(() => onProgress?.(++done, memes.length)),
+      ),
+    );
+  }
+
   /** Gán meme cho từng khung ảnh */
   setMemes(memes: Meme[]): void {
     memes.forEach((meme, i) => {
       const mat = this.slots[i].frame.material as THREE.MeshBasicMaterial;
-      mat.map?.dispose();
-      mat.map = this.placeholderTexture(meme.name);
-      mat.needsUpdate = true;
-      this.loader.load(
-        assetUrl(meme.image),
-        (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          mat.map?.dispose();
-          mat.map = tex;
-          mat.needsUpdate = true;
-        },
-        undefined,
-        () => console.warn(`Không tải được ảnh: ${meme.image} — dùng ảnh tạm`),
-      );
+      this.slotImages[i] = meme.image;
+      const cached = this.ready.get(meme.image);
+      if (cached) {
+        this.setMap(mat, cached);
+        return;
+      }
+      // Ảnh tạm chỉ hiện nếu ảnh thật chưa tải xong
+      this.setMap(mat, this.placeholderTexture(meme.name));
+      this.texture(meme.image).then((tex) => {
+        if (tex && this.slotImages[i] === meme.image) this.setMap(mat, tex);
+      });
     });
     this.resetHighlights();
+  }
+
+  /** Lấy ảnh từ bộ nhớ, hoặc tải nếu chưa có. Lỗi tải trả về null (giữ ảnh tạm). */
+  private texture(path: string): Promise<THREE.Texture | null> {
+    let p = this.textures.get(path);
+    if (!p) {
+      p = this.loader.loadAsync(assetUrl(path)).then(
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          this.ready.set(path, tex);
+          return tex;
+        },
+        () => {
+          console.warn(`Không tải được ảnh: ${path} — dùng ảnh tạm`);
+          this.textures.delete(path); // cho phép thử lại lần sau
+          return null;
+        },
+      );
+      this.textures.set(path, p);
+    }
+    return p;
+  }
+
+  /** Đổi ảnh của khung; chỉ giải phóng ảnh tạm, ảnh thật được giữ lại để dùng tiếp */
+  private setMap(mat: THREE.MeshBasicMaterial, tex: THREE.Texture): void {
+    if (mat.map instanceof THREE.CanvasTexture) mat.map.dispose();
+    mat.map = tex;
+    mat.needsUpdate = true;
   }
 
   /** Trả về chỉ số tấm đệm mà vị trí (x, z) đang đứng lên, hoặc -1 */

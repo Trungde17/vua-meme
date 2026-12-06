@@ -1,0 +1,8 @@
+node_modules
+dist
+*.log
+.DS_Store
+
+# Ảnh meme gốc (đã xử lý vào public/memes)
+meme source/
+.env*

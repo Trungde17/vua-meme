@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vua Meme</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="hud">
+      <div class="hud-item"><span class="hud-icon">⭐</span> Điểm: <span id="score">0</span></div>
+      <div class="hud-item"><svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.8 2"/><path d="M9.5 2.5h5M12 2.5v3M19 6l1.5-1.5"/></svg> Thời gian: <span id="timer">0</span>s</div>
+    </div>
+
+    <div id="message" class="hidden"></div>
+
+    <div id="overlay">
+      <h1>Vua Meme</h1>
+      <p class="hint">WASD / Mũi tên: di chuyển • Chuột: xoay camera • Cuộn: zoom • Alt: nhìn tự do • R: nghe lại</p>
+      <button id="start-btn">Bắt đầu</button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

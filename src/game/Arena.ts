@@ -3,6 +3,8 @@ import { CONFIG } from '../config';
 import { assetUrl, type Meme } from '../data/memes';
 
 interface Slot {
+  /** Khung ảnh + viền + cột, dựng ở kích thước gốc rồi co giãn theo bố cục */
+  board: THREE.Group;
   frame: THREE.Mesh;
   pad: THREE.Mesh;
   padMaterial: THREE.MeshStandardMaterial;
@@ -14,6 +16,10 @@ const PAD_COLOR = 0x3b82f6;
 const BORDER_COLOR = 0xfacc15;
 /** Số lần chớp mỗi giây */
 const BLINK_RATE = 4;
+/** Khung ảnh lùi sau tấm đệm một đoạn này (trục Z) */
+const BOARD_BACK = 2.2;
+/** Khoảng hở tối thiểu giữa hai tấm đệm khi thu gọn */
+const MIN_PAD_GAP = 1;
 
 /** Sân chơi: mặt sàn, các khung ảnh meme dựng đứng và tấm đệm dưới chân. */
 export class Arena {
@@ -29,6 +35,7 @@ export class Arena {
   /** Các khung đang chớp: chỉ số khung -> màu */
   private blinking = new Map<number, number>();
   private blinkTime = 0;
+  private frameSize: number = CONFIG.frameSize;
 
   constructor() {
     const size = CONFIG.arenaHalfSize * 2;
@@ -40,14 +47,55 @@ export class Arena {
     floor.receiveShadow = true;
     this.object.add(floor);
 
-    const n = CONFIG.choicesPerRound;
-    for (let i = 0; i < n; i++) {
-      const x = (i - (n - 1) / 2) * CONFIG.slotSpacing;
-      this.slots.push(this.createSlot(x, CONFIG.slotZ));
-    }
+    for (let i = 0; i < CONFIG.choicesPerRound; i++) this.slots.push(this.createSlot(CONFIG.slotZ));
+    this.layout(CONFIG.frameSize);
   }
 
   get slotCount(): number { return this.slots.length; }
+
+  /** Mặt phẳng các khung ảnh nằm ở Z này */
+  static get boardZ(): number { return CONFIG.slotZ - BOARD_BACK; }
+
+  /**
+   * Thu nhỏ và xích các khung lại gần nhau cho vừa bề ngang nhìn thấy được
+   * (màn hình hẹp như điện thoại dựng dọc). Không bao giờ lớn hơn kích thước gốc.
+   * @param visibleHalfWidth nửa bề ngang camera nhìn thấy ở mặt phẳng khung ảnh
+   */
+  fitWidth(visibleHalfWidth: number): void {
+    const n = CONFIG.choicesPerRound;
+    const ratio = CONFIG.slotSpacing / CONFIG.frameSize;
+    // Nửa bề ngang cả hàng = khoảng cách từ giữa tới khung ngoài cùng + nửa khung + viền
+    const halfRow = (size: number) => this.spacingFor(size, ratio) * ((n - 1) / 2) + size / 2 + 0.2;
+
+    let size: number = CONFIG.frameSize;
+    if (halfRow(size) > visibleHalfWidth) {
+      size = (visibleHalfWidth - 0.2) / (ratio * ((n - 1) / 2) + 0.5);
+      // Tấm đệm không được chồng lên nhau: nếu khoảng cách bị kẹp thì tính lại kích thước
+      const minSpacing = 2 * CONFIG.padRadius + MIN_PAD_GAP;
+      if (size * ratio < minSpacing) size = (visibleHalfWidth - 0.2 - minSpacing * ((n - 1) / 2)) * 2;
+      size = THREE.MathUtils.clamp(size, CONFIG.minFrameSize, CONFIG.frameSize);
+    }
+    if (Math.abs(size - this.frameSize) > 0.01) this.layout(size);
+  }
+
+  private spacingFor(size: number, ratio = CONFIG.slotSpacing / CONFIG.frameSize): number {
+    return Math.max(size * ratio, 2 * CONFIG.padRadius + MIN_PAD_GAP);
+  }
+
+  /** Đặt vị trí các khung và tấm đệm theo kích thước khung ảnh */
+  private layout(size: number): void {
+    this.frameSize = size;
+    const n = this.slots.length;
+    const spacing = this.spacingFor(size);
+    const scale = size / CONFIG.frameSize;
+    this.slots.forEach((slot, i) => {
+      const x = (i - (n - 1) / 2) * spacing;
+      slot.board.position.x = x;
+      slot.board.scale.setScalar(scale);
+      slot.pad.position.x = x;
+      slot.center.x = x;
+    });
+  }
 
   /** Tải trước ảnh của tất cả meme; onProgress(đã xong, tổng) được gọi sau mỗi ảnh */
   async preload(memes: Meme[], onProgress?: (done: number, total: number) => void): Promise<void> {
@@ -147,34 +195,38 @@ export class Arena {
     border.emissiveIntensity = color === null ? 1 : 1.5;
   }
 
-  private createSlot(x: number, z: number): Slot {
+  /** Tạo một ô ở x = 0; vị trí ngang do `layout` đặt */
+  private createSlot(z: number): Slot {
     const size = CONFIG.frameSize;
     const postHeight = 0.8;
     const frameY = postHeight + size / 2;
 
-    // Khung ảnh dựng đứng phía sau tấm đệm
+    // Khung ảnh dựng đứng phía sau tấm đệm; gốc của nhóm nằm trên mặt sàn để co giãn không làm khung lơ lửng
+    const board = new THREE.Group();
+    board.position.set(0, 0, z - BOARD_BACK);
     const frame = new THREE.Mesh(
       new THREE.PlaneGeometry(size, size),
       new THREE.MeshBasicMaterial({ color: 0xffffff }),
     );
-    frame.position.set(x, frameY, z - 2.2);
+    frame.position.set(0, frameY, 0);
     const borderMaterial = new THREE.MeshStandardMaterial({ color: BORDER_COLOR });
     const border = new THREE.Mesh(new THREE.BoxGeometry(size + 0.4, size + 0.4, 0.2), borderMaterial);
-    border.position.set(x, frameY, z - 2.32);
+    border.position.set(0, frameY, -0.12);
     const post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.12, postHeight),
       new THREE.MeshStandardMaterial({ color: 0x999999 }),
     );
-    post.position.set(x, postHeight / 2, z - 2.32);
+    post.position.set(0, postHeight / 2, -0.12);
+    board.add(border, frame, post);
 
     // Tấm đệm dưới chân
     const padMaterial = new THREE.MeshStandardMaterial({ color: PAD_COLOR, emissiveIntensity: 0.6 });
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(CONFIG.padRadius, CONFIG.padRadius, 0.12, 40), padMaterial);
-    pad.position.set(x, 0.06, z);
+    pad.position.set(0, 0.06, z);
     pad.receiveShadow = true;
 
-    this.object.add(border, frame, post, pad);
-    return { frame, pad, padMaterial, borderMaterial, center: new THREE.Vector2(x, z) };
+    this.object.add(board, pad);
+    return { board, frame, pad, padMaterial, borderMaterial, center: new THREE.Vector2(0, z) };
   }
 
   /** Ảnh tạm có ghi tên meme, dùng khi chưa có file ảnh */

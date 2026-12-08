@@ -70,6 +70,9 @@ export class Game {
     this.hud.setScore(0);
     this.hud.setTimer(CONFIG.roundTime);
     this.hud.onStart(() => this.startGame());
+    this.hud.onReplay(() => {
+      if (this.state === 'playing') this.sound.replay();
+    });
     this.arena.setMemes(memes.slice(0, CONFIG.choicesPerRound));
     // Tải trước toàn bộ ảnh để mỗi câu hiện ảnh ngay, không phải chờ mạng
     this.arena.preload(memes, (done, total) => this.hud.setLoading(done, total));
@@ -196,7 +199,8 @@ export class Game {
       const right = this.tppCamera.right;
 
       if (len > 0) {
-        speed = CONFIG.playerSpeed;
+        // Bàn phím luôn chạy hết tốc độ; joystick đẩy nhẹ thì đi chậm
+        speed = CONFIG.playerSpeed * Math.min(len, 1);
         const moveX = (right.x * dir.x + fwd.x * -dir.z) / len;
         const moveZ = (right.z * dir.x + fwd.z * -dir.z) / len;
         const pos = this.player.object.position;
@@ -227,7 +231,23 @@ export class Game {
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    // Màn hình hẹp: giữ góc nhìn ngang như ở tỉ lệ `minAspect` để không bị mất khung ảnh hai bên
+    const { fov, minAspect, maxFov } = CONFIG.camera;
+    if (aspect < minAspect) {
+      const halfV = THREE.MathUtils.degToRad(fov / 2);
+      const widened = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(halfV) * minAspect) / aspect));
+      this.camera.fov = Math.min(widened, maxFov);
+    } else {
+      this.camera.fov = fov;
+    }
     this.camera.updateProjectionMatrix();
+
+    // Bề ngang nhìn thấy ở hàng khung ảnh khi đứng ở vị trí xuất phát; trừ phần camera lệch vai và chừa lề
+    const { distance, shoulderOffset } = CONFIG.camera;
+    const depth = CONFIG.playerStart.z + distance - Arena.boardZ;
+    const halfWidth = depth * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect;
+    this.arena.fitWidth(halfWidth - shoulderOffset - 0.3);
   }
 }

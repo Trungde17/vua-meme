@@ -6,6 +6,8 @@ export const CONFIG = {
   choicesPerRound: 3,
   /** Kích thước mỗi khung ảnh meme */
   frameSize: 12.0,
+  /** Màn hình hẹp (điện thoại dựng dọc) thì khung ảnh tự thu nhỏ cho vừa, nhưng không nhỏ hơn mức này */
+  minFrameSize: 4.5,
   /** Khoảng cách giữa các khung ảnh (trục X) */
   slotSpacing: 13,
   /** Vị trí Z của hàng khung ảnh */
@@ -43,5 +45,22 @@ export const CONFIG = {
     sensitivity: 0.0022,
     zoomSpeed: 0.002,
     followSmoothness: 18,
+    /**
+     * Màn hình hẹp hơn tỉ lệ này (vd. điện thoại dựng dọc) thì mở rộng góc nhìn
+     * để vẫn thấy đủ các khung ảnh, nhưng không vượt quá `maxFov` độ.
+     */
+    minAspect: 1.3,
+    maxFov: 100,
+  },
+  /** Điều khiển cảm ứng */
+  touch: {
+    /** Bán kính joystick ảo (px): kéo xa hơn vẫn tính là tối đa */
+    joystickRadius: 50,
+    /** Đẩy joystick nhẹ hơn tỉ lệ này (0..1) thì đứng yên */
+    joystickDeadZone: 0.15,
+    /** Hệ số xoay camera khi vuốt so với chuột */
+    lookScale: 1.6,
+    /** Hệ số zoom khi chụm / mở 2 ngón (tính theo px khoảng cách ngón tay) */
+    pinchZoomScale: 4,
   },
 } as const;

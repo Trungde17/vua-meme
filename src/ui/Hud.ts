@@ -5,10 +5,16 @@ export class Hud {
   private message = this.el('message');
   private overlay = this.el('overlay');
   private startBtn = this.el('start-btn') as HTMLButtonElement;
+  private replayBtn = this.el('replay-btn');
   private messageTimeout = 0;
 
   onStart(cb: () => void): void {
     this.startBtn.addEventListener('click', cb);
+  }
+
+  /** Nút nghe lại trên màn hình cảm ứng */
+  onReplay(cb: () => void): void {
+    this.replayBtn.addEventListener('click', cb);
   }
 
   /** Khóa nút bắt đầu và hiện tiến độ tải; khi xong thì mở lại */

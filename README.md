@@ -37,6 +37,17 @@ npm run preview  # xem thử bản build
 | `W A S D` / phím mũi tên | Di chuyển |
 | `R` | Phát lại âm thanh |
 
+Trên điện thoại / máy tính bảng:
+
+| Thao tác | Tác dụng |
+|---|---|
+| Chạm và kéo ở nửa trái màn hình | Joystick ảo để di chuyển (đẩy nhẹ thì đi chậm) |
+| Vuốt ở nửa phải màn hình | Xoay camera |
+| Chụm / mở 2 ngón ở nửa phải | Zoom |
+| Nút 🔊 | Phát lại âm thanh |
+
+Nên xoay ngang điện thoại để thấy rõ cả 3 khung ảnh. Trang admin chỉ dùng trên máy tính.
+
 ## Cấu trúc thư mục
 
 ```
@@ -64,7 +75,7 @@ vua meme/
 │       ├── Game.ts         # Vòng lặp game và luật chơi
 │       ├── Arena.ts        # Sân, khung ảnh, tấm đệm, phát hiện đứng lên đệm
 │       ├── StickFigure.ts  # Người que 3D + hoạt ảnh chạy
-│       └── Input.ts        # Bàn phím
+│       └── Input.ts        # Bàn phím, chuột, cảm ứng (joystick ảo)
 └── doc/                    # Tài liệu thiết kế
 ```
 
@@ -101,7 +112,7 @@ Thời gian mỗi vòng, tốc độ chạy, khoảng cách các khung ảnh... 
 
 ## Hướng phát triển
 
-- [ ] Joystick ảo cho điện thoại
+- [x] Joystick ảo cho điện thoại
 - [ ] Tăng độ khó theo vòng (giảm thời gian, thêm khung ảnh)
 - [ ] Bảng xếp hạng (localStorage)
 - [ ] Hiệu ứng âm thanh khi đúng/sai, hạt (particles) khi chọn

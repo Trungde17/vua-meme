@@ -30,5 +30,15 @@
   { "id": "meow-meow-cat-ai-you-want-a-fight", "name": "meow meow cat AI you Want a fight", "image": "memes/images/meow-meow-cat-ai-you-want-a-fight.jpg", "sound": "memes/sounds/meow-meow-cat-ai-you-want-a-fight.mp3" },
   { "id": "banana-cat-cry", "name": "banana cat cry", "image": "memes/images/banana-cat-cry.jpg", "sound": "memes/sounds/banana-cat-cry.mp3" },
   { "id": "cat-knight", "name": "cat knight", "image": "memes/images/cat-knight.jpg", "sound": "memes/sounds/cat-knight.mp3" },
-  { "id": "screaming-kitten", "name": "Screaming Kitten", "image": "memes/images/screaming-kitten.jpg", "sound": "memes/sounds/screaming-kitten.mp3" }
+  { "id": "screaming-kitten", "name": "Screaming Kitten", "image": "memes/images/screaming-kitten.jpg", "sound": "memes/sounds/screaming-kitten.mp3" },
+  { "id": "wait-a-minute-who-are-you", "name": "Wait a minute… who are you?", "image": "memes/images/wait-a-minute-who-are-you.jpg", "sound": "memes/sounds/wait-a-minute-who-are-you.mp3" },
+  { "id": "ishowspeed-closing-his-eyes-meme-green-screen-meme", "name": "IShowSpeed Closing His Eyes meme Green Screen Meme", "image": "memes/images/ishowspeed-closing-his-eyes-meme-green-screen-meme.webp", "sound": "memes/sounds/ishowspeed-closing-his-eyes-meme-green-screen-meme.mp3" },
+  { "id": "i-know-it-i-just-can-t-prove-it", "name": "I know it, I just can't prove it", "image": "memes/images/i-know-it-i-just-can-t-prove-it.jpg", "sound": "memes/sounds/i-know-it-i-just-can-t-prove-it.mp3" },
+  { "id": "what-what-the-fuck", "name": "what? What the fuck?", "image": "memes/images/what-what-the-fuck.jpg", "sound": "memes/sounds/what-what-the-fuck.mp3" },
+  { "id": "eww-dude-wtf", "name": "Eww dude WTF", "image": "memes/images/eww-dude-wtf.webp", "sound": "memes/sounds/eww-dude-wtf.mp3" },
+  { "id": "i-have-no-enemies", "name": "i have no enemies", "image": "memes/images/i-have-no-enemies.jpg", "sound": "memes/sounds/i-have-no-enemies.mp3" },
+  { "id": "el-risitas-laughing-meme", "name": "El Risitas laughing meme", "image": "memes/images/el-risitas-laughing-meme.jpg", "sound": "memes/sounds/el-risitas-laughing-meme.mp3" },
+  { "id": "laughing-meme", "name": "laughing_meme_", "image": "memes/images/laughing-meme.jpg", "sound": "memes/sounds/laughing-meme.mp3" },
+  { "id": "gwenchana-meme", "name": "gwenchana meme", "image": "memes/images/gwenchana-meme.jpg", "sound": "memes/sounds/gwenchana-meme.mp3" },
+  { "id": "uia-cats", "name": "UIA Cats", "image": "memes/images/uia-cats.jpg", "sound": "memes/sounds/uia-cats.mp3" }
 ]

@@ -244,6 +244,12 @@ export class Game {
     }
     this.camera.updateProjectionMatrix();
 
+    // Điện thoại (dọc hoặc ngang): nhân vật nhỏ lại, khung ảnh đáp án nâng cao hơn
+    const { maxShortSide, playerScale, boardLift } = CONFIG.smallScreen;
+    const small = Math.min(w, h) < maxShortSide;
+    this.player.setScale(small ? playerScale : CONFIG.playerScale);
+    this.arena.setLift(small ? boardLift : 0);
+
     // Bề ngang nhìn thấy ở hàng khung ảnh khi đứng ở vị trí xuất phát; trừ phần camera lệch vai và chừa lề
     const { distance, shoulderOffset } = CONFIG.camera;
     const depth = CONFIG.playerStart.z + distance - Arena.boardZ;

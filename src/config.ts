@@ -22,7 +22,7 @@ export const CONFIG = {
     /** Cạnh ngắn của màn hình (px) nhỏ hơn mức này thì coi là điện thoại */
     maxShortSide: 500,
     /** Tỉ lệ kích thước nhân vật trên điện thoại */
-    playerScale: 0.38,
+    playerScale: 0.45,
     /** Nâng các khung ảnh đáp án lên cao thêm đoạn này */
     boardLift: 1,
   },

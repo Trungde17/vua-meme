@@ -6,6 +6,8 @@ interface Slot {
   /** Khung ảnh + viền + cột, dựng ở kích thước gốc rồi co giãn theo bố cục */
   board: THREE.Group;
   frame: THREE.Mesh;
+  border: THREE.Mesh;
+  post: THREE.Mesh;
   pad: THREE.Mesh;
   padMaterial: THREE.MeshStandardMaterial;
   borderMaterial: THREE.MeshStandardMaterial;
@@ -20,6 +22,8 @@ const BLINK_RATE = 4;
 const BOARD_BACK = 2.2;
 /** Khoảng hở tối thiểu giữa hai tấm đệm khi thu gọn */
 const MIN_PAD_GAP = 1;
+/** Chiều cao cột đỡ khung ảnh ở kích thước gốc */
+const POST_HEIGHT = 0.8;
 
 /** Sân chơi: mặt sàn, các khung ảnh meme dựng đứng và tấm đệm dưới chân. */
 export class Arena {
@@ -36,6 +40,8 @@ export class Arena {
   private blinking = new Map<number, number>();
   private blinkTime = 0;
   private frameSize: number = CONFIG.frameSize;
+  /** Khung ảnh được nâng cao thêm đoạn này so với mặc định */
+  private lift = 0;
 
   constructor() {
     const size = CONFIG.arenaHalfSize * 2;
@@ -49,6 +55,13 @@ export class Arena {
 
     for (let i = 0; i < CONFIG.choicesPerRound; i++) this.slots.push(this.createSlot(CONFIG.slotZ));
     this.layout(CONFIG.frameSize);
+  }
+
+  /** Nâng các khung ảnh lên cao thêm `lift` (cột đỡ dài ra theo để khung không lơ lửng) */
+  setLift(lift: number): void {
+    if (lift === this.lift) return;
+    this.lift = lift;
+    this.layout(this.frameSize);
   }
 
   get slotCount(): number { return this.slots.length; }
@@ -88,7 +101,14 @@ export class Arena {
     const n = this.slots.length;
     const spacing = this.spacingFor(size);
     const scale = size / CONFIG.frameSize;
+    // Khung được co giãn theo `scale`, nên đổi độ nâng sang đơn vị gốc của khung
+    const postHeight = POST_HEIGHT + this.lift / scale;
+    const frameY = postHeight + CONFIG.frameSize / 2;
     this.slots.forEach((slot, i) => {
+      slot.frame.position.y = frameY;
+      slot.border.position.y = frameY;
+      slot.post.scale.y = postHeight / POST_HEIGHT;
+      slot.post.position.y = postHeight / 2;
       const x = (i - (n - 1) / 2) * spacing;
       slot.board.position.x = x;
       slot.board.scale.setScalar(scale);
@@ -198,7 +218,7 @@ export class Arena {
   /** Tạo một ô ở x = 0; vị trí ngang do `layout` đặt */
   private createSlot(z: number): Slot {
     const size = CONFIG.frameSize;
-    const postHeight = 0.8;
+    const postHeight = POST_HEIGHT;
     const frameY = postHeight + size / 2;
 
     // Khung ảnh dựng đứng phía sau tấm đệm; gốc của nhóm nằm trên mặt sàn để co giãn không làm khung lơ lửng
@@ -226,7 +246,7 @@ export class Arena {
     pad.receiveShadow = true;
 
     this.object.add(board, pad);
-    return { board, frame, pad, padMaterial, borderMaterial, center: new THREE.Vector2(0, z) };
+    return { board, frame, border, post, pad, padMaterial, borderMaterial, center: new THREE.Vector2(0, z) };
   }
 
   /** Ảnh tạm có ghi tên meme, dùng khi chưa có file ảnh */

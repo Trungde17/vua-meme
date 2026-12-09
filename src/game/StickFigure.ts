@@ -40,6 +40,10 @@ export class StickFigure {
     this.object.scale.setScalar(CONFIG.playerScale);
   }
 
+  setScale(scale: number): void {
+    this.object.scale.setScalar(scale);
+  }
+
   /** Cập nhật hoạt ảnh. `speed` = tốc độ hiện tại (0 = đứng yên). */
   animate(dt: number, speed: number): void {
     const moving = speed > 0.01;

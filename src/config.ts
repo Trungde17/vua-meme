@@ -17,6 +17,15 @@ export const CONFIG = {
   playerStart: { x: 0, z: 5.5 },
   /** Tỉ lệ kích thước nhân vật (1 = gốc) */
   playerScale: 0.6,
+  /** Màn hình nhỏ (điện thoại, dọc hoặc ngang) */
+  smallScreen: {
+    /** Cạnh ngắn của màn hình (px) nhỏ hơn mức này thì coi là điện thoại */
+    maxShortSide: 500,
+    /** Tỉ lệ kích thước nhân vật trên điện thoại */
+    playerScale: 0.38,
+    /** Nâng các khung ảnh đáp án lên cao thêm đoạn này */
+    boardLift: 1,
+  },
   arenaHalfSize: 20.5,
   /** Thời gian dừng sau khi chọn (ms) trước vòng tiếp theo */
   resultDelayMs: 1500,
